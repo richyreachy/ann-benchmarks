@@ -1,6 +1,6 @@
 """Build r7i independent graphs with the installed zvec.QuantizedGraph API.
 
-Optional single-file index paths: ZVEC_QG_SIFT_INDEX, ZVEC_QG_GIST_INDEX,
+Optional single-file index paths: ZVEC_QG_SIFT_N64_GAUSSIAN_INDEX, ZVEC_QG_GIST_INDEX,
 ZVEC_QG_GLOVE_N32_INDEX and ZVEC_QG_GLOVE_N64_INDEX.
 Settings list overrides to the common r7i search defaults below.
 """
@@ -30,8 +30,8 @@ def digest(path):
 def load_profile(metric, dimension, preset):
     directory = Path(os.environ.get(
         "ZVEC_QG_PRESET_DIR", Path(__file__).parent / "configs/r7i-native-builder"))
-    if preset == "euclidean-n64":
-        datasets = {128: "sift-n64.json", 960: "gist-n64.json"}
+    if preset == "euclidean-n64-gaussian":
+        datasets = {128: "sift-n64-gaussian.json", 960: "gist-n64.json"}
         if dimension not in datasets:
             raise ValueError("No r7i Euclidean preset for this dimension")
         preset = datasets[dimension]

@@ -27,6 +27,11 @@ The saved QPS is throughput over the complete query set. Use `plot.py --batch`
 to read the `zvec_qg_internal_ids-batch` results. Build and search settings
 are in [the r7i presets](../zvec_qg/configs/r7i-native-builder).
 
+All seven SIFT recall floors use one N64 Gaussian index with a low-rank codec,
+one rotation view, block dimension 2, and rank 8. The 85% and 90% presets
+use the same measured search settings. To reuse that index, set
+`ZVEC_QG_SIFT_N64_GAUSSIAN_COLLECTION` to the sealed Collection directory.
+
 By default, each fit builds a temporary Collection from the supplied training
 rows, seals it, creates the QG index and reopens it read-only. To reuse a
 specific measured Collection, set the corresponding environment variable in

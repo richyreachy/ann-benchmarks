@@ -9,7 +9,7 @@ float:
       base_args: ['@metric', '@dimension']
       run_groups:
         n64:
-          args: ['euclidean-n64']
+          args: ['euclidean-n64-gaussian']
           query_args: [[0, 1, 2, 3, 4, 5, 6]]
   angular:
     - <<: *qg

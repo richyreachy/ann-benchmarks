@@ -1,7 +1,7 @@
 {
-  "sift-n64": {
-    "env": "ZVEC_QG_SIFT_COLLECTION",
-    "sha256": "6aa37d8f74c0ba267fb2125527b3319e7c2e1ccd5dbeff3b5ac4298b352cf6f5"
+  "sift-n64-gaussian": {
+    "env": "ZVEC_QG_SIFT_N64_GAUSSIAN_COLLECTION",
+    "sha256": "4296b979313fd0dbfad558a92cb84480760b89bea6f670c24f2dbb4d354d0c19"
   },
   "gist-n64": {
     "env": "ZVEC_QG_GIST_COLLECTION",
