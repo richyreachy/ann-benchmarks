@@ -1,0 +1,45 @@
+{
+  "graph_format": "independent-fp32-v1",
+  "dataset": "sift-128-euclidean",
+  "metric": "euclidean",
+  "dimension": 128,
+  "train_shape": [
+    1000000,
+    128
+  ],
+  "train_sha256": "ac8e11ed111b09e882bcf0ef1a77ebdd36c89f495bce8fd596603f69c35148e6",
+  "index_env": "ZVEC_QG_SIFT_N64_GAUSSIAN_INDEX",
+  "snapshot_sha256": "4296b979313fd0dbfad558a92cb84480760b89bea6f670c24f2dbb4d354d0c19",
+  "page_params": {
+    "proxima.quantized_graph.thp_policy": "prepare"
+  },
+  "build": {
+    "search_list_size": 400,
+    "passes": 2,
+    "seed": 20261120,
+    "threads": 32,
+    "encoding": {
+      "codec": "low_rank",
+      "max_neighbors": 64,
+      "rotation_views": 1,
+      "codebook": "gaussian",
+      "block_dimension": 2,
+      "rank": 8,
+      "training_samples": 1024,
+      "seed": 20261026,
+      "center_weight": 0.5
+    },
+    "router_anchors": 65536,
+    "router_dimension": 64,
+    "router_seed": 202610261259
+  },
+  "settings": [
+    {"target": 0.3, "options": {"margin": 1.0, "max_expansions": 9, "route_beam": 0, "capacity": 128, "bucket_width": 0.002}},
+    {"target": 0.5, "options": {"margin": 1.0, "max_expansions": 12, "route_beam": 0, "capacity": 128, "bucket_width": 0.002}},
+    {"target": 0.7, "options": {"margin": 1.0, "max_expansions": 12, "route_beam": 1, "capacity": 128, "bucket_width": 0.002}},
+    {"target": 0.85, "options": {"margin": 0.002, "max_expansions": 384, "route_beam": 1, "capacity": 2048, "bucket_width": 0.002}},
+    {"target": 0.9, "options": {"margin": 0.002, "max_expansions": 384, "route_beam": 1, "capacity": 2048, "bucket_width": 0.002}},
+    {"target": 0.95, "options": {"margin": 0.026, "max_expansions": 384, "route_beam": 0, "capacity": 2048, "bucket_width": 0.002}},
+    {"target": 0.99, "options": {"margin": 0.08, "max_expansions": 384, "route_beam": 1, "capacity": 2048, "bucket_width": 0.002}}
+  ]
+}

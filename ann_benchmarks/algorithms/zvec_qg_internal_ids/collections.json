@@ -1,0 +1,18 @@
+{
+  "sift-n64-gaussian": {
+    "env": "ZVEC_QG_SIFT_N64_GAUSSIAN_COLLECTION",
+    "sha256": "4296b979313fd0dbfad558a92cb84480760b89bea6f670c24f2dbb4d354d0c19"
+  },
+  "gist-n64": {
+    "env": "ZVEC_QG_GIST_COLLECTION",
+    "sha256": "74542f97ebabc7db6ad8eb680660207b6c21d86fa70a638d70b7f98739baad49"
+  },
+  "glove-n64-gaussian": {
+    "env": "ZVEC_QG_GLOVE_N64_COLLECTION",
+    "sha256": "378e6487cda5114dab4102dc51ca06d149175de702d0471673a88e04916932d4"
+  },
+  "glove-n32": {
+    "env": "ZVEC_QG_GLOVE_N32_COLLECTION",
+    "sha256": "1a0c98d0273ed3436370f0a1940fcaedda5dc1999c7cd2b7a55d9f3c72d56506"
+  }
+}
