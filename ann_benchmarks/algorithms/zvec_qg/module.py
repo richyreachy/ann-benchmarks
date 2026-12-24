@@ -17,7 +17,7 @@ def load_profile(metric, dimension, preset):
     datasets = {("euclidean", 128): "sift", ("euclidean", 960): "gist", ("angular", 100): "glove"}
     dataset = datasets.get((metric, dimension))
     if not dataset:
-        raise ValueError("No r7i QG preset for this metric and dimension")
+        raise ValueError(f"No Zvec QG preset for metric={metric!r}, dimension={dimension}")
     if preset in ("n32", "n64"):
         preset = f"{dataset}-{preset}-gaussian.json"
 

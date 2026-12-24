@@ -25,13 +25,19 @@ internal ID mapping before timing queries. All seven settings and their repeats
 share that index. The runner removes the temporary Collection after the profile
 finishes.
 
-The runner skips settings with existing results. Add `--force` to rerun all
-settings and overwrite matching results, for example after changing a preset.
-Archive earlier results first if you need them for comparison.
+The runner skips settings whose result files already exist. File names depend
+on the dataset, degree and setting number. Editing the JSON or upgrading Zvec
+does not change those names. Resuming an interrupted run builds a new index for
+the missing settings, so a directory can contain results from different builds.
+To measure all settings on the same build per profile, move the old results
+aside or add `--force` to overwrite the matching files.
 
 ## Timing and results
 
-The example allows parallel construction and leaves CPU affinity unchanged.
+The example runs one profile at a time and leaves CPU affinity unchanged.
+Keep `--parallelism 1` for isolated measurements. The build thread count is
+set in each profile. The batch size of 32 controls how many queries cross
+the Python interface in one call.
 Wrapping the whole command in `taskset -c 0` would also restrict construction
 to one logical CPU. For a pinned query benchmark, set affinity after `fit()`
 and before warm-up in the measurement driver.
