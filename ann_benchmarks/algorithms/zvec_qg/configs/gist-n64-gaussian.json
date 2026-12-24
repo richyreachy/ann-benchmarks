@@ -6,11 +6,6 @@
     1000000,
     960
   ],
-  "train_sha256": "1d9dfa933a86b1b78ef3de82eb286f85899866c428d373e42613783a13811038",
-  "collection": {
-    "env": "ZVEC_QG_GIST_COLLECTION",
-    "sha256": "74542f97ebabc7db6ad8eb680660207b6c21d86fa70a638d70b7f98739baad49"
-  },
   "build": {
     "search_list_size": 400,
     "passes": 2,

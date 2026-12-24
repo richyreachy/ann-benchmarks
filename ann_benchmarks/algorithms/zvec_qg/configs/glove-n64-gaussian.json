@@ -6,11 +6,6 @@
     1183514,
     100
   ],
-  "train_sha256": "3cccad7d66dd35ffd7215e37503f2e1fa31b3aab917a45aa0a6eb4ef590ebcef",
-  "collection": {
-    "env": "ZVEC_QG_GLOVE_N64_COLLECTION",
-    "sha256": "378e6487cda5114dab4102dc51ca06d149175de702d0471673a88e04916932d4"
-  },
   "build": {
     "search_list_size": 400,
     "passes": 2,

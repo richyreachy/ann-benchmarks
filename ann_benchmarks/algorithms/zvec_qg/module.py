@@ -1,5 +1,4 @@
 """ANN-Benchmarks adapter for read-only Zvec Collection internal-ID queries."""
-import hashlib
 import inspect
 import json
 import os
@@ -12,14 +11,6 @@ from ..base.module import BaseANN
 
 # Pin the measured defaults even when a future native wheel changes its own.
 SEARCH_DEFAULTS = {"capacity": 128, "route_beam": 1, "uncertainty_bonus": 0.0}
-
-
-def digest(path):
-    result = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for block in iter(lambda: stream.read(4 << 20), b""):
-            result.update(block)
-    return result.hexdigest()
 
 
 def load_profile(metric, dimension, preset):
@@ -35,11 +26,6 @@ def load_profile(metric, dimension, preset):
     profile = json.loads((directory / preset).read_text())
     if (metric, dimension) != (profile["metric"], profile["dimension"]):
         raise ValueError("Dataset metric/dimension differs from the QG preset")
-    if "collection" not in profile:
-        # Older query sweeps supply their own settings without Collection metadata.
-        degree = profile["build"]["encoding"]["max_neighbors"]
-        bundled = defaults / f"{dataset}-n{degree}-gaussian.json"
-        profile["collection"] = json.loads(bundled.read_text())["collection"]
     return Path(preset).stem, profile
 
 
@@ -48,7 +34,6 @@ class ZvecCollectionInternalIds(BaseANN):
 
     def __init__(self, metric, dimension, preset):
         import zvec
-        from zvec import _zvec
 
         if "vectors" not in inspect.signature(zvec.Collection.query_internal_ids).parameters:
             raise RuntimeError("Install a zvec build with the NumPy overload of Collection.query_internal_ids")
@@ -56,7 +41,6 @@ class ZvecCollectionInternalIds(BaseANN):
         self.preset, self.profile = load_profile(metric, dimension, preset)
         self.metric = {"angular": zvec.MetricType.COSINE, "euclidean": zvec.MetricType.L2}[metric]
         self.name = f"zvec_qg {self.profile['dataset']} {self.preset}"
-        self.runtime_sha256 = digest(_zvec.__file__)
         self.collection = None
         self.temp = None
         self.setting = None
@@ -81,26 +65,12 @@ class ZvecCollectionInternalIds(BaseANN):
     def fit(self, X):
         if self.collection is not None:
             raise RuntimeError("Close the current collection before fitting again")
-        if (X.dtype != np.float32 or not X.flags.c_contiguous or
-                list(X.shape) != self.profile["train_shape"] or
-                hashlib.sha256(memoryview(X)).hexdigest() != self.profile["train_sha256"]):
-            raise ValueError("Training corpus differs from the FP32 preset")
-        pin = self.profile["collection"]
-        cached = os.environ.get(pin["env"])
-        self.fit_mode = "load" if cached else "build"
+        if X.dtype != np.float32 or not X.flags.c_contiguous or list(X.shape) != self.profile["train_shape"]:
+            raise ValueError("Expected contiguous FP32 training vectors matching the preset shape")
         try:
-            if cached:
-                path = Path(cached)
-            else:
-                self.temp = TemporaryDirectory()
-                path = Path(self.temp.name) / "collection"
-                self._build(path, X)
-            blocks = list(path.glob("*/v.index.*.proxima"))
-            if len(blocks) != 1:
-                raise ValueError(f"Expected one sealed vector index in {path}")
-            self.block_sha256 = digest(blocks[0])
-            if cached and self.block_sha256 != pin["sha256"]:
-                raise ValueError(f"Collection index fingerprint mismatch in {path}")
+            self.temp = TemporaryDirectory()
+            path = Path(self.temp.name) / "collection"
+            self._build(path, X)
             self.collection = self.zvec.open(str(path), self.zvec.CollectionOption(read_only=True))
             field = self.collection.schema.vector("v")
             if (self.collection.stats.doc_count != len(X) or field is None or
@@ -136,10 +106,9 @@ class ZvecCollectionInternalIds(BaseANN):
         self.res = ids if np.all(ids[:, -1] >= 0) else [row[row >= 0] for row in ids]
 
     def get_additional(self):
-        return dict(entry="Collection.query_internal_ids", fit_mode=self.fit_mode, preset=self.preset,
+        return dict(entry="Collection.query_internal_ids", fit_mode="build", preset=self.preset,
                     target_recall=self.profile["settings"][self.setting]["target"], query_threads=1,
-                    batch_chunk_size=self.batch_size, runtime_sha256=self.runtime_sha256,
-                    index_sha256=self.block_sha256)
+                    batch_chunk_size=self.batch_size)
 
     def done(self):
         if self.collection is not None:

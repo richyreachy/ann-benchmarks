@@ -6,11 +6,6 @@
     1183514,
     100
   ],
-  "train_sha256": "3cccad7d66dd35ffd7215e37503f2e1fa31b3aab917a45aa0a6eb4ef590ebcef",
-  "collection": {
-    "env": "ZVEC_QG_GLOVE_N32_GAUSSIAN_COLLECTION",
-    "sha256": "c3149477b8bc13c2d3f3bb4cad3d043bd2ab1db9343026b589e0447bded36e98"
-  },
   "build": {
     "search_list_size": 400,
     "passes": 2,

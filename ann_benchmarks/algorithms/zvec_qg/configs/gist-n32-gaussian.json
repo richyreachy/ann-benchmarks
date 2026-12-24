@@ -6,11 +6,6 @@
     1000000,
     960
   ],
-  "train_sha256": "1d9dfa933a86b1b78ef3de82eb286f85899866c428d373e42613783a13811038",
-  "collection": {
-    "env": "ZVEC_QG_GIST_N32_GAUSSIAN_COLLECTION",
-    "sha256": "5cb6c2fc5b7bece33ef1bf93cf1982b6ab797fb2d3455f4d25bb2ac29c146a5d"
-  },
   "build": {
     "search_list_size": 400,
     "passes": 2,

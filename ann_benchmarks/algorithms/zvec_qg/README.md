@@ -16,7 +16,9 @@ done
 ```
 
 Batch mode is the default. Use `plot.py --batch` to read the results.
-The runner skips existing result files by default.
+The runner skips existing result files by default. The example pins both
+construction and queries to CPU 0. Omit `taskset -c 0` to allow parallel
+construction with the configured build threads and unpinned queries.
 
 ## Presets
 
@@ -33,13 +35,11 @@ after a rebuild because the graph may change.
 | GIST | [GIST N32](configs/gist-n32-gaussian.json) | [GIST N64](configs/gist-n64-gaussian.json) | 8 |
 | GloVe | [GloVe N32](configs/glove-n32-gaussian.json) | [GloVe N64](configs/glove-n64-gaussian.json) | 2 |
 
-By default the adapter builds a temporary Collection from the training rows,
-creates the QG index and reopens it read-only. To reuse a measured Collection,
-set the environment variable named by its profile's `collection.env` to the
-Collection directory. Its sealed index must match `collection.sha256`.
-The adapter checks the training corpus, schema, build options and mapping of
-internal IDs to training rows before timing queries. Results include the
-profile name, recall target, fit mode and index and runtime fingerprints.
+Each fit builds a fresh temporary Collection from the supplied FP32 training
+rows, creates the QG index and reopens it read-only. All query settings and
+runs for that profile share this index. The adapter checks the input shape,
+schema, build options and mapping of internal IDs to training rows before
+timing queries. It removes the temporary Collection when the run ends.
 
 The bundled profiles work with `ZVEC_QG_PRESET_DIR` unset. For a separate
 parameter sweep, set it to a directory containing profiles with the same
