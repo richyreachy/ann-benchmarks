@@ -1,0 +1,13 @@
+float:
+  euclidean: &qg
+    - name: zvec_qg
+      default_batch: true
+      module: ann_benchmarks.algorithms.zvec_qg
+      constructor: ZvecCollectionInternalIds
+      docker_tag: ann-benchmarks-zvec_qg
+      base_args: ['@metric', '@dimension']
+      run_groups:
+        gaussian:
+          args: [['n32', 'n64']]
+          query_args: [[0, 1, 2, 3, 4, 5, 6]]
+  angular: *qg
