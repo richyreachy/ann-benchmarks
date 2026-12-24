@@ -1,24 +1,54 @@
-# Zvec Quantized Graph on r7i
+# Zvec Quantized Graph
 
 The ANN-Benchmarks algorithm name is `zvec_qg`. It queries a
 read-only Zvec Collection through `Collection.query_internal_ids` in batches
 of up to 32 FP32 vectors. Use a Zvec Python build with the NumPy batch overload
 and Quantized Graph support.
 
-Place the ANN-Benchmarks HDF5 datasets in `data/`. From the repository root run
+## Run locally
+
+Place the ANN-Benchmarks HDF5 datasets in `data/`. From the repository root,
+run the following commands to evaluate both graph degrees on all three datasets.
 
 ```bash
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 for dataset in sift-128-euclidean gist-960-euclidean glove-100-angular; do
-  taskset -c 0 python run.py --local --algorithm zvec_qg \
+  python run.py --local --algorithm zvec_qg \
     --dataset "$dataset" --count 10 --runs 5
 done
 ```
 
-Batch mode is the default. Use `plot.py --batch` to read the results.
-The runner skips existing result files by default. The example pins both
-construction and queries to CPU 0. Omit `taskset -c 0` to allow parallel
-construction with the configured build threads and unpinned queries.
+A full run builds six indexes and evaluates 42 query settings. Each fit creates
+a temporary Collection from the training rows, builds the QG index and reopens
+it read-only. The adapter checks the input shape, schema, build options and
+internal ID mapping before timing queries. All seven settings and their repeats
+share that index. The runner removes the temporary Collection after the profile
+finishes.
+
+The runner skips settings with existing results. Add `--force` to rerun all
+settings and overwrite matching results, for example after changing a preset.
+Archive earlier results first if you need them for comparison.
+
+## Timing and results
+
+The example allows parallel construction and leaves CPU affinity unchanged.
+Wrapping the whole command in `taskset -c 0` would also restrict construction
+to one logical CPU. For a pinned query benchmark, set affinity after `fit()`
+and before warm-up in the measurement driver.
+
+The standard runner times a full batch query pass and reports the fastest of
+the five passes per setting. Index construction and the runner's distance
+checks are outside the query timer. A separate regression protocol can warm
+up each setting, repeat the five passes three times on the same index and
+report the median of the three best throughputs. The command above performs
+one five-pass run.
+
+Batch mode is enabled by default. Results are saved under
+`results/<dataset>/10/zvec_qg-batch/`. To plot SIFT recall against log-scale QPS, run
+
+```bash
+python plot.py --batch --dataset sift-128-euclidean --count 10 --y-scale log
+```
 
 ## Presets
 
@@ -34,12 +64,6 @@ after a rebuild because the graph may change.
 | SIFT | [SIFT N32](configs/sift-n32-gaussian.json) | [SIFT N64](configs/sift-n64-gaussian.json) | 2 |
 | GIST | [GIST N32](configs/gist-n32-gaussian.json) | [GIST N64](configs/gist-n64-gaussian.json) | 8 |
 | GloVe | [GloVe N32](configs/glove-n32-gaussian.json) | [GloVe N64](configs/glove-n64-gaussian.json) | 2 |
-
-Each fit builds a fresh temporary Collection from the supplied FP32 training
-rows, creates the QG index and reopens it read-only. All query settings and
-runs for that profile share this index. The adapter checks the input shape,
-schema, build options and mapping of internal IDs to training rows before
-timing queries. It removes the temporary Collection when the run ends.
 
 The bundled profiles work with `ZVEC_QG_PRESET_DIR` unset. For a separate
 parameter sweep, set it to a directory containing profiles with the same
