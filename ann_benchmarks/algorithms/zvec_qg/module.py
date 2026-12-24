@@ -55,7 +55,7 @@ class ZvecCollectionInternalIds(BaseANN):
         self.zvec = zvec
         self.preset, self.profile = load_profile(metric, dimension, preset)
         self.metric = {"angular": zvec.MetricType.COSINE, "euclidean": zvec.MetricType.L2}[metric]
-        self.name = f"zvec_qg_internal_ids {self.profile['dataset']} {self.preset}"
+        self.name = f"zvec_qg {self.profile['dataset']} {self.preset}"
         self.runtime_sha256 = digest(_zvec.__file__)
         self.collection = None
         self.temp = None

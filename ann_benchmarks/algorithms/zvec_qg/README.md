@@ -1,6 +1,6 @@
 # Zvec Quantized Graph on r7i
 
-The ANN-Benchmarks algorithm name is `zvec_qg_internal_ids`. It queries a
+The ANN-Benchmarks algorithm name is `zvec_qg`. It queries a
 read-only Zvec Collection through `Collection.query_internal_ids` in batches
 of up to 32 FP32 vectors. Use a Zvec Python build with the NumPy batch overload
 and Quantized Graph support.
@@ -10,7 +10,7 @@ Place the ANN-Benchmarks HDF5 datasets in `data/`. From the repository root run
 ```bash
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 for dataset in sift-128-euclidean gist-960-euclidean glove-100-angular; do
-  taskset -c 0 python run.py --local --algorithm zvec_qg_internal_ids \
+  taskset -c 0 python run.py --local --algorithm zvec_qg \
     --dataset "$dataset" --count 10 --runs 5
 done
 ```

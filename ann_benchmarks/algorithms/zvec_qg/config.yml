@@ -1,6 +1,6 @@
 float:
   euclidean: &qg
-    - name: zvec_qg_internal_ids
+    - name: zvec_qg
       default_batch: true
       module: ann_benchmarks.algorithms.zvec_qg
       constructor: ZvecCollectionInternalIds
